@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CloudOps Manager - ASP.NET Core & Azure SQL</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Toast Notification Container -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <div class="app-shell">
+    <!-- Navbar / App Header -->
+    <header class="navbar">
+      <div class="nav-brand">
+        <div class="brand-logo">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">CloudOps Dashboard</h1>
+          <p class="brand-tagline">ASP.NET Core 8 &bull; Azure SQL Database &bull; VM Telemetry</p>
+        </div>
+      </div>
+
+      <div class="nav-actions">
+        <!-- Host VM badge (vital for multi-VM demos) -->
+        <div class="vm-chip" id="vmChip" title="Host VM machine name serving this request">
+          <span class="chip-dot"></span>
+          <span class="chip-label">Host VM:</span>
+          <span class="chip-value" id="hostMachineName">Detecting...</span>
+        </div>
+
+        <a href="/swagger" target="_blank" class="btn btn-outline" title="View OpenAPI / Swagger Documentation">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+          Swagger API
+        </a>
+
+        <!-- Dark/Light Mode Toggle -->
+        <button id="themeToggleBtn" class="btn btn-icon" title="Toggle dark/light mode" aria-label="Toggle theme">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <main class="content-wrapper">
+      <!-- KPI / Stats Overview Cards -->
+      <section class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-icon-box blue">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/></svg>
+          </div>
+          <div class="kpi-details">
+            <span class="kpi-label">Total Resources</span>
+            <span class="kpi-value" id="kpiTotalItems">0</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box green">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/></svg>
+          </div>
+          <div class="kpi-details">
+            <span class="kpi-label">Active Resources</span>
+            <span class="kpi-value" id="kpiActiveItems">0</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box purple">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          </div>
+          <div class="kpi-details">
+            <span class="kpi-label">Azure SQL Latency</span>
+            <span class="kpi-value" id="kpiDbLatency">-- ms</span>
+          </div>
+        </div>
+
+        <div class="kpi-card">
+          <div class="kpi-icon-box amber">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+          </div>
+          <div class="kpi-details">
+            <span class="kpi-label">VM Uptime</span>
+            <span class="kpi-value" id="kpiUptime">--</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Telemetry & Database Diagnostics Bar -->
+      <section class="telemetry-bar">
+        <div class="telemetry-main">
+          <div class="db-indicator">
+            <span id="dbPulse" class="pulse-dot"></span>
+            <div>
+              <div class="db-title">
+                <span id="dbBadge" class="badge badge-warning">Checking...</span>
+                <span class="telemetry-sub" id="dbProviderName">Database Provider</span>
+              </div>
+              <p class="telemetry-msg" id="dbStatusDetails">Querying /api/system-info...</p>
+            </div>
+          </div>
+        </div>
+        <div class="telemetry-meta">
+          <div class="meta-item">
+            <span class="meta-label">Memory:</span>
+            <span class="meta-val" id="telemetryMemory">-- MB</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">OS:</span>
+            <span class="meta-val" id="telemetryOs">--</span>
+          </div>
+          <button id="refreshTelemetryBtn" class="btn btn-sm btn-ghost" title="Refresh system telemetry">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21.5 2v6h-6M2.5 22v-6h6M2 11.5a10 10 0 0 1 18.8-4.3M22 12.5a10 10 0 0 1-18.8 4.2"/></svg>
+            Refresh
+          </button>
+        </div>
+      </section>
+
+      <!-- Main Two-Column Layout -->
+      <div class="dashboard-grid">
+        <!-- Column 1: Add New Resource Form -->
+        <section class="card form-card">
+          <div class="card-header">
+            <div class="header-icon-text">
+              <span class="icon-circle">＋</span>
+              <div>
+                <h2>Create Resource</h2>
+                <p class="card-subtitle">Insert record into Azure SQL</p>
+              </div>
+            </div>
+            <span class="badge badge-subtle">POST /api/items</span>
+          </div>
+
+          <form id="createItemForm">
+            <div class="form-group">
+              <label for="itemName">Resource Name <span class="required">*</span></label>
+              <input type="text" id="itemName" placeholder="e.g. Production Redis Cluster" required autocomplete="off" />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group flex-1">
+                <label for="itemCategory">Category</label>
+                <select id="itemCategory">
+                  <option value="Compute">Compute (VM)</option>
+                  <option value="Database">Database</option>
+                  <option value="Networking">Networking</option>
+                  <option value="Storage">Storage</option>
+                  <option value="Monitoring">Monitoring</option>
+                  <option value="Security">Security</option>
+                  <option value="General" selected>General</option>
+                </select>
+              </div>
+
+              <div class="form-group flex-1">
+                <label for="itemStatus">Status</label>
+                <select id="itemStatus">
+                  <option value="Active" selected>Active</option>
+                  <option value="Provisioning">Provisioning</option>
+                  <option value="Maintenance">Maintenance</option>
+                  <option value="Stopped">Stopped</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="itemDescription">Description</label>
+              <textarea id="itemDescription" rows="3" placeholder="e.g. High-availability cluster hosted in Azure East US 2 region"></textarea>
+            </div>
+
+            <button type="submit" id="createBtn" class="btn btn-primary btn-block">
+              <span class="btn-text">Add to Database</span>
+              <span class="spinner hidden" id="createSpinner"></span>
+            </button>
+          </form>
+
+          <!-- Quick DevOps Actions inside form card -->
+          <div class="quick-tools-box">
+            <span class="quick-tools-title">DevOps Fast Actions:</span>
+            <div class="quick-tools-btns">
+              <button id="seedDataBtn" type="button" class="btn btn-sm btn-outline">
+                🚀 Load Sample Cloud Data
+              </button>
+              <button id="clearAllBtn" type="button" class="btn btn-sm btn-outline btn-danger-hover">
+                🗑️ Clear All
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Column 2: Resources Data Table with Search & Filters -->
+        <section class="card list-card">
+          <div class="card-header flex-wrap">
+            <div class="header-icon-text">
+              <span class="icon-circle">📋</span>
+              <div>
+                <h2>Managed Resources</h2>
+                <p class="card-subtitle">Live records from database</p>
+              </div>
+            </div>
+            <div class="header-actions">
+              <button id="exportCsvBtn" class="btn btn-sm btn-outline" title="Export current list to CSV file">
+                📥 Export CSV
+              </button>
+              <button id="getItemsBtn" class="btn btn-sm btn-primary">
+                <span class="btn-text">Refresh Items</span>
+                <span class="spinner hidden" id="getSpinner"></span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Filter & Search Toolbar -->
+          <div class="filter-toolbar">
+            <div class="search-box">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" x2="16.65" y1="21" y2="16.65"/></svg>
+              <input type="text" id="searchInput" placeholder="Search by name or description..." autocomplete="off" />
+              <button id="clearSearchBtn" class="btn-clear hidden">&times;</button>
+            </div>
+
+            <div class="filter-group">
+              <select id="filterCategory" title="Filter by category">
+                <option value="All">All Categories</option>
+                <option value="Compute">Compute</option>
+                <option value="Database">Database</option>
+                <option value="Networking">Networking</option>
+                <option value="Storage">Storage</option>
+                <option value="Monitoring">Monitoring</option>
+                <option value="Security">Security</option>
+                <option value="General">General</option>
+              </select>
+
+              <select id="filterStatus" title="Filter by status">
+                <option value="All">All Statuses</option>
+                <option value="Active">Active</option>
+                <option value="Provisioning">Provisioning</option>
+                <option value="Maintenance">Maintenance</option>
+                <option value="Stopped">Stopped</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Table Container -->
+          <div id="itemsContainer" class="items-container">
+            <div id="emptyPlaceholder" class="empty-state">
+              <div class="empty-icon">📦</div>
+              <h3>No resources found</h3>
+              <p>There are no items matching your criteria. Try creating a new one or click <strong>"Load Sample Cloud Data"</strong>.</p>
+            </div>
+
+            <div class="table-wrapper">
+              <table id="itemsTable" class="items-table hidden">
+                <thead>
+                  <tr>
+                    <th style="width: 60px;">ID</th>
+                    <th>Resource</th>
+                    <th>Category</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th style="width: 100px; text-align: right;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="itemsTableBody">
+                  <!-- Dynamically rendered rows -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div>
+
+  <!-- Edit Resource Modal -->
+  <div id="editModal" class="modal-backdrop hidden">
+    <div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+      <div class="modal-header">
+        <h3 id="modalTitle">Edit Resource</h3>
+        <button id="closeModalBtn" class="close-btn" aria-label="Close modal">&times;</button>
+      </div>
+      <form id="editItemForm">
+        <input type="hidden" id="editItemId" />
+
+        <div class="form-group">
+          <label for="editItemName">Resource Name <span class="required">*</span></label>
+          <input type="text" id="editItemName" required />
+        </div>
+
+        <div class="form-row">
+          <div class="form-group flex-1">
+            <label for="editItemCategory">Category</label>
+            <select id="editItemCategory">
+              <option value="Compute">Compute</option>
+              <option value="Database">Database</option>
+              <option value="Networking">Networking</option>
+              <option value="Storage">Storage</option>
+              <option value="Monitoring">Monitoring</option>
+              <option value="Security">Security</option>
+              <option value="General">General</option>
+            </select>
+          </div>
+
+          <div class="form-group flex-1">
+            <label for="editItemStatus">Status</label>
+            <select id="editItemStatus">
+              <option value="Active">Active</option>
+              <option value="Provisioning">Provisioning</option>
+              <option value="Maintenance">Maintenance</option>
+              <option value="Stopped">Stopped</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="editItemDescription">Description</label>
+          <textarea id="editItemDescription" rows="3"></textarea>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" id="cancelModalBtn" class="btn btn-outline">Cancel</button>
+          <button type="submit" id="saveEditBtn" class="btn btn-primary">
+            <span class="btn-text">Save Changes</span>
+            <span class="spinner hidden" id="editSpinner"></span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -42,8 +42,8 @@ data "azurerm_key_vault_secret" "vm_password" {
 }
 
 
-data "azurerm_virtual_machine" "newvm" {
-  name                = "VM02"
-  resource_group_name = "RG-DEV-02"
-}
+# data "azurerm_virtual_machine" "newvm" {
+#   name                = "VM02"
+#   resource_group_name = "RG-DEV-02"
+# }
 

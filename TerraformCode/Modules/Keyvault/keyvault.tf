@@ -2,7 +2,7 @@ resource "azurerm_key_vault" "kv" {
   name                = var.kv-dev
   location            = var.rg-location
   resource_group_name = var.rg-name
-  tenant_id           = var.tenant_id
+  tenant_id           = data.azurerm_client_config.current.tenant_id
   sku_name            = "standard"
   rbac_authorization_enabled = true
 

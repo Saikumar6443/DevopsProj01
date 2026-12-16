@@ -2,9 +2,9 @@ variable "kv-dev" {
   
 }
 
-variable "tenant_id" {
+# variable "tenant_id" {
    
-}
+# }
 
 variable "vm-password" {
   

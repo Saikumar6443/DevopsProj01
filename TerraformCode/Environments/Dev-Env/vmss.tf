@@ -8,4 +8,6 @@
 #   subnet_id = module.Backendsubnet.subnetId
 #   lb_backend_pool_id = module.LoadBalancer_IP.backend_address_pool_id
 #   key_vault_id = module.keyvault01.key_vault_id
+#   vmss-username = var.vmss_username
+#   vmss-password = var.vmss_password
 # }

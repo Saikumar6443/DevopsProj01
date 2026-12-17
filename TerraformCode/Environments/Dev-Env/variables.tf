@@ -36,12 +36,10 @@ variable "vmss_password" {
   sensitive = true
 }
 
-variable "connstring" {
-  type = string
-  sensitive = true
-}
-
-
+# variable "connstring" {
+#   type = string
+#   sensitive = true
+# }
 
 # variable "vmss-username" {
 #   type = string

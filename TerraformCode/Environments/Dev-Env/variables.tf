@@ -8,37 +8,37 @@ variable "location-name" {
 
 variable "vm_username" {
   type = string
-  default = "xx"
+  
 }
 
 variable "vm_password" {
   type = string
-  default = "xx"
+  sensitive = true
 }
 
 variable "sql_username" {
   type = string
-  default = "xx"
+  
 }
 
 variable "sql_password" {
   type = string
-  default = "xx"
+  sensitive = true
 }
 
-variable "vmss-username" {
+variable "vmss_username" {
   type = string
-  default = "xx"
+  
 }
 
-variable "vmss-password" {
+variable "vmss_password" {
   type = string
-  default = "xx"
+  sensitive = true
 }
 
 variable "connstring" {
   type = string
-  default = "xx"
+  sensitive = true
 }
 
 

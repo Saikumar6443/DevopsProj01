@@ -10,7 +10,13 @@ variable "rg-location" {
   
 }
 
-variable "key_vault_id" {
+
+
+variable "sql-username" {
+  
+}
+
+variable "sql-password" {
   
 }
 

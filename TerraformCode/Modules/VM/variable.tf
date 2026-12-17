@@ -18,3 +18,10 @@ variable "key_vault_id" {
   
 }
 
+variable "vm-username" {
+  
+}
+
+variable "vm-password" {
+  
+}

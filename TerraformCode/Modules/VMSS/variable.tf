@@ -32,3 +32,11 @@ variable "lb_backend_pool_id" {
 variable "key_vault_id" {
   
 }
+
+variable "vmss-username" {
+  
+}
+
+variable "vmss-password" {
+  
+}

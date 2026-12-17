@@ -1,12 +1,10 @@
 module "azuresql-server" {
   source             = "../../Modules/AzureSQLDatabase"
-  sqlservername      = "firstserver4545125555"
+  sqlservername      = "projserver78955252122"
   rg-name            = module.resourceGroup.ResourceGroup-name
   rg-location        = "Central US" //module.resourceGroup.ResourceGroup-location
-  key_vault_id = module.keyvault01.key_vault_id
-  
-  # sqladminuser       = "saikumar01"
-  # sql_admin_password = "s@inarani29042026"
+  sql-username = var.sql_username
+  sql-password = var.sql_password
 }
 
 # resource "azurerm_mssql_firewall_rule" "home" {

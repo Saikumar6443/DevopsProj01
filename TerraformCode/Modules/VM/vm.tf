@@ -4,8 +4,8 @@ resource "azurerm_linux_virtual_machine" "vm" {
   location            = var.rg-location
   size                = "Standard_D2s_v5"
 
-  admin_username      = data.azurerm_key_vault_secret.vm_username.value
-  admin_password      = data.azurerm_key_vault_secret.vm_password.value
+  admin_username      = var.vm-username//data.azurerm_key_vault_secret.vm_username.value
+  admin_password      = var.vm-password//data.azurerm_key_vault_secret.vm_password.value
   disable_password_authentication = false
 
   network_interface_ids = [
@@ -31,15 +31,15 @@ resource "azurerm_linux_virtual_machine" "vm" {
 
 
 
-data "azurerm_key_vault_secret" "vm_username" {
-  name         = "vm-username"
-  key_vault_id = var.key_vault_id
-}
+# data "azurerm_key_vault_secret" "vm_username" {
+#   name         = "vm-username"
+#   key_vault_id = var.key_vault_id
+# }
 
-data "azurerm_key_vault_secret" "vm_password" {
-  name         = "vm-password"
-  key_vault_id = var.key_vault_id
-}
+# data "azurerm_key_vault_secret" "vm_password" {
+#   name         = "vm-password"
+#   key_vault_id = var.key_vault_id
+# }
 
 
 # data "azurerm_virtual_machine" "newvm" {

@@ -1,5 +1,5 @@
 module "AKS" {
-  source = "../../Modules/AKS"
+  source = "../../Modules/AKSCluster"
 
   aks_name    = "digiscan-dev-aks"
   rg_name     = module.resourceGroup.ResourceGroup-name
